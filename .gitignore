@@ -1,0 +1,6 @@
+# VK-парсер: тестовые данные и браузерный профиль
+vk_video_stats.json
+vk_browser_data/
+src/vk/vk_video_stats.json
+src/vk/vk_browser_data/
+Media-metrics-main/ 
