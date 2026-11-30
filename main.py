@@ -1,42 +1,29 @@
 import json
+
 from parsers.rutube import RutubeCollector
-from parsers.max import MaxCollector
+
+RUTUBE_CHANNEL_ID = 23788890
+LIMIT = 10
+OUTPUT_FILE = "rutube_metrics.json"
 
 
 def main():
-    # Тестовые URL
-    urls = [
-        "https://rutube.ru/video/6790928c5b1d07e50b71df24957c29ad/",
-        "https://max.ru/channel/some_post_id"  # Ссылка для примера
-    ]
+    collector = RutubeCollector()
 
-    collectors = {
-        "rutube": RutubeCollector(),
-        "max": MaxCollector(),
-    }
+    try:
+        metrics = collector.collect_channel(RUTUBE_CHANNEL_ID, LIMIT)
+    except Exception as e:
+        print(f"[Rutube] Критическая ошибка: {e}")
+        return
 
-    results = []
+    results = [m.to_dict() for m in metrics]
 
-    for url in urls:
-        if "rutube.ru" in url:
-            collector = collectors["rutube"]
-        elif "max.ru" in url:
-            collector = collectors["max"]
-        else:
-            print(f"Пропуск: площадка не поддерживается — {url}")
-            continue
-
-        try:
-            # Сохраняем локально в переменную
-            metrics = collector.collect(url)
-            # Приводим к словарю для будущего JSON
-            results.append(metrics.to_dict())
-        except Exception as e:
-            print(f"Ошибка при сборе {url}: {e}")
-
-    # Вывод в консоль в едином формате JSON
-    print("\n=== РЕЗУЛЬТАТЫ СБОРА ===")
+    print("\n=== РЕЗУЛЬТАТЫ СБОРА (RUTUBE) ===")
     print(json.dumps(results, ensure_ascii=False, indent=2))
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+    print(f"\nСохранено {len(results)} записей в файл {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
