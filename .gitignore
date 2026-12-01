@@ -1,6 +1,24 @@
-# VK-парсер: тестовые данные и браузерный профиль
+# виртуальные окружения и кэши
+.venv/
+venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# IDE и ОС
+.idea/
+.DS_Store
+
+# секреты и локальные данные
+.env
+*.log
+Media-metrics-main/
+
+# результаты сбора и профили браузера
+rutube_metrics.json
 vk_video_stats.json
 vk_browser_data/
 src/vk/vk_video_stats.json
 src/vk/vk_browser_data/
-Media-metrics-main/ 

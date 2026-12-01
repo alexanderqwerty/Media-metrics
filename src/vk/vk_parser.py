@@ -1,16 +1,36 @@
+"""Сбор метрик VK Видео через Playwright.
+
+Запуск из корня репозитория:
+
+    python -m src.vk.vk_parser
+
+Настройки берутся из переменных окружения (см. src/vk/.env.example):
+VK_GROUP_URL, VK_GROUP_ID, VK_BROWSER_PROFILE_DIR, VK_OUTPUT_FILE,
+VK_VIDEO_LIMIT, VK_HEADLESS.
+"""
 
 import json
+import os
 import re
 import time
+
+from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+
+load_dotenv()  # подхватываем .env из корня репозитория, если он есть
 
 
 # Настройки
-VK_GROUP_URL = "https://vkvideo.ru/@miet.university"
-GROUP_ID = "-33509"
-PROFILE_DIR = "vk_browser_data"
-OUTPUT_FILE = "vk_video_stats.json"
-VIDEO_LIMIT = 10
+VK_GROUP_URL = os.getenv("VK_GROUP_URL", "https://vkvideo.ru/@miet.university")
+GROUP_ID = os.getenv("VK_GROUP_ID", "-33509")
+PROFILE_DIR = os.getenv("VK_BROWSER_PROFILE_DIR", "vk_browser_data")
+OUTPUT_FILE = os.getenv("VK_OUTPUT_FILE", "vk_video_stats.json")
+VIDEO_LIMIT = int(os.getenv("VK_VIDEO_LIMIT", "10"))
+
+# headless=1 (по умолчанию) — для запуска на сервере/Docker.
+# Для первого входа в аккаунт поставьте VK_HEADLESS=0, авторизуйтесь в открытом
+# окне: сессия сохранится в PROFILE_DIR и дальше можно работать без окна.
+HEADLESS = os.getenv("VK_HEADLESS", "1").strip().lower() not in ("0", "false", "no")
 
 
 def get_video_ids(page):
@@ -174,7 +194,7 @@ def main():
 
         context = p.chromium.launch_persistent_context(
             user_data_dir=PROFILE_DIR,
-            headless=False
+            headless=HEADLESS
         )
 
         page = context.pages[0] if context.pages else context.new_page()
