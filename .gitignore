@@ -1,6 +1,17 @@
+# виртуальные окружения и кэши
 .venv/
+venv/
 .uv-cache/
 __pycache__/
 *.py[cod]
+*.pyo
 .pytest_cache/
+
+# IDE и ОС
+.idea/
 .DS_Store
+
+# секреты и локальные данные
+.env
+*.log
+Media-metrics-main/
