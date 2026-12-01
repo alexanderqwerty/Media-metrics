@@ -1,4 +1,4 @@
-"""Определение площадки по URL (issue #6)."""
+"""Определение площадки по URL (issue #6, #12)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,17 @@ class PlatformResolver:
         "instagram.com": Platform.INSTAGRAM,
         "www.instagram.com": Platform.INSTAGRAM,
         "m.instagram.com": Platform.INSTAGRAM,
+        "youtube.com": Platform.YOUTUBE,
+        "www.youtube.com": Platform.YOUTUBE,
+        "m.youtube.com": Platform.YOUTUBE,
+        "youtu.be": Platform.YOUTUBE,
+        "vk.com": Platform.VK,
+        "www.vk.com": Platform.VK,
+        "m.vk.com": Platform.VK,
+        "vkvideo.ru": Platform.VK,
+        "www.vkvideo.ru": Platform.VK,
+        "rutube.ru": Platform.RUTUBE,
+        "www.rutube.ru": Platform.RUTUBE,
     }
 
     @staticmethod

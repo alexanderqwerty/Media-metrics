@@ -1,7 +1,9 @@
 """Общие типы и базовый класс сборщиков.
 
-Issue #6: TikTok, Telegram, Instagram. Прототип складывает результат в
-``MetricRecord`` и печатает JSON в консоль; Twenty CRM пока не подключена.
+Единый контракт для всех площадок (issue #12): сборщик получает адрес
+публикации или канала и возвращает ``MetricRecord``; ``None`` означает
+«не удалось получить», а не ноль. Прототип складывает результат в объекты и
+печатает JSON в консоль — Twenty CRM пока не подключена.
 """
 
 from __future__ import annotations
@@ -24,6 +26,9 @@ class Platform(str, Enum):
     TIKTOK = "tiktok"
     TELEGRAM = "telegram"
     INSTAGRAM = "instagram"
+    YOUTUBE = "youtube"
+    VK = "vk"
+    RUTUBE = "rutube"
 
 
 class CollectionStatus(str, Enum):
@@ -179,4 +184,23 @@ class BaseCollector(ABC):
             status=status,
             source=self.source,
             warnings=[message],
+        )
+
+    # --- сбор по каналу/сообществу -------------------------------------
+    #
+    # Площадки, у которых в ТЗ есть сбор «последние N публикаций канала»,
+    # выставляют ``CHANNEL_SUPPORTED = True`` и переопределяют метод.
+    # Остальные (Telegram, Instagram) работают только по адресу публикации.
+
+    CHANNEL_SUPPORTED: bool = False
+
+    def collect_channel(self, channel: str, limit: int = 10) -> list[MetricRecord]:
+        """Последние ``limit`` публикаций канала.
+
+        По умолчанию не поддерживается: сборщик адресов знает только
+        отдельные публикации.
+        """
+        raise CollectorError(
+            f"{self.platform.value} не поддерживает сбор по каналу, "
+            "нужны адреса отдельных публикаций"
         )

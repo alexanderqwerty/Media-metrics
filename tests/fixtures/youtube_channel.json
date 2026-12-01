@@ -1,0 +1,13 @@
+{
+  "kind": "youtube#channelListResponse",
+  "items": [
+    {
+      "id": "UCheXK8TJadYHM_fOzFM_a7Q",
+      "contentDetails": {
+        "relatedPlaylists": {
+          "uploads": "UUheXK8TJadYHM_fOzFM-a7Q"
+        }
+      }
+    }
+  ]
+}
