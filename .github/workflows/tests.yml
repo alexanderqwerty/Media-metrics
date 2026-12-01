@@ -19,8 +19,8 @@ jobs:
       - name: Установка зависимостей
         run: pip install -r requirements-dev.txt
 
-      - name: Тесты (без сети, на фикстурах)
-        run: python -m pytest -q
+      - name: Тесты (без сети, на фикстурах) с покрытием
+        run: python -m pytest -q --cov=collectors --cov-report=term-missing
 
       - name: Проверка импортов всех сборщиков
         run: |
