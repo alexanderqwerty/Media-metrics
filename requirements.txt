@@ -1,2 +1,5 @@
 requests>=2.31,<3
 beautifulsoup4>=4.12,<5
+playwright>=1.40,<2
+python-dotenv>=1.0,<2
+curl_cffi>=0.17,<1
