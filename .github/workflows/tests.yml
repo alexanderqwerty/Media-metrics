@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Установка зависимостей
+        run: pip install -r requirements-dev.txt
+
+      - name: Тесты (без сети, на фикстурах)
+        run: python -m pytest -q
+
+      - name: Проверка импортов всех модулей
+        run: |
+          python -c "import main; import collectors.cli"
+          python -c "import parsers.rutube, parsers.rutube_main"
+          python -c "import src.youtube.get_videos, src.youtube.main"
+          python -c "import src.vk.vk_parser"

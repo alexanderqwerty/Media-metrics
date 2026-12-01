@@ -9,7 +9,6 @@
 2. Организация структуры проекта для последующей генерации кода и рефакторинга.
 3. Подготовка конфигураций для развёртывания (Docker Compose, архитектура `linux/arm64`).
 
-## 📂 Структура репозитория (планируемая)
 ## Описание
 Система предназначена для автоматического периодического сбора показателей видеопубликаций с площадок VK, YouTube, TikTok, Rutube, Telegram и MAX, и передачи их в Twenty CRM (self-hosted). Решает проблему отсутствия единого документа для подтверждения объёма и результативности работы подразделения медиапроизводства вуза.
 
@@ -40,18 +39,66 @@
 | Telegram | просмотры, реакции, пересылки |
 | MAX | просмотры, реакции |
 
+Instagram собирается дополнительно, в ТЗ его нет: просмотры публично не отдаются, счётчики из
+`og:description` могут быть округлены. MAX пока не реализован — см. issue #11.
+
 ## Особенности архитектуры
 - Сбор данных путём парсинга HTML-страниц (и API, где доступно).
 - Идемпотентность записи в Twenty CRM (исключение дубликатов при повторном запуске).
 - Изоляция отказов: сбой парсинга одной площадки не останавливает остальные.
 - Соблюдение 152-ФЗ: тексты комментариев и персональные данные не сохраняются, собираются только количественные показатели.
 
-## Парсеры TikTok, Telegram и Instagram (issue #6)
-Прототип сборщиков: собирает доступные показатели, складывает их в объекты Python и печатает JSON в консоль (Twenty CRM пока не подключена). Запуск:
+## 📂 Структура кода
+
+| Путь | Что это | Запуск |
+|------|---------|--------|
+| `main.py` | CLI-сборщик TikTok, Telegram, Instagram | `python main.py <url> [<url> ...]` |
+| `collectors/` | общий контракт `MetricRecord`, HTTP-слой с ретраями, сборщики | — |
+| `parsers/` | сборщик Rutube на внутреннем JSON-API | `python -m parsers.rutube_main` |
+| `src/youtube/` | сборщик YouTube через Data API v3 | `python -m src.youtube.main` |
+| `src/vk/` | сборщик VK Видео через Playwright | `python -m src.vk.vk_parser` |
+| `tests/` | тесты на фикстурах, без обращения к сети | `pytest -q` |
+| `docs/` | разведка источников и ограничения площадок | — |
+
+## 🚀 Запуск
 
 ```bash
 pip install -r requirements.txt
+```
+
+TikTok, Telegram и Instagram работают без ключей:
+
+```bash
 python main.py 'https://t.me/<channel>/<post>' 'https://www.tiktok.com/@user/video/<id>' 'https://www.instagram.com/reel/<code>/'
 ```
 
-Подробности, результаты разведки источников и ограничения — в [docs/parsers-tiktok-telegram-instagram.md](docs/parsers-tiktok-telegram-instagram.md).
+Флаги `--json-only` и `--strict` — машинный вывод и падение при недоступной публикации.
+Подробности — в [docs/parsers-tiktok-telegram-instagram.md](docs/parsers-tiktok-telegram-instagram.md),
+по Rutube — в [RUTUBE_PARSER.md](RUTUBE_PARSER.md).
+
+YouTube, VK и Rutube требуют настроек в переменных окружения (файл `.env` в корне репозитория,
+в индекс не попадает — см. `.gitignore`):
+
+| Переменная | Для чего |
+|------------|----------|
+| `YOUTUBE_API_KEY` | ключ YouTube Data API v3 |
+| `VK_GROUP_URL`, `VK_GROUP_ID` | сообщество VK, из которого собираются видео |
+| `VK_HEADLESS` | `1` — запуск без окна (сервер, Docker), `0` — первый вход в аккаунт |
+| `VK_BROWSER_PROFILE_DIR` | каталог профиля браузера с сохранённой сессией |
+| `VK_VIDEO_LIMIT`, `VK_OUTPUT_FILE` | сколько видео собирать и куда писать результат |
+
+## ⚠️ Единый формат данных
+
+`None` (в JSON — `null`) означает «показатель недоступен», а не ноль: ноль — это измеренный ноль.
+Общий контракт описан в `collectors/base.py` (`MetricRecord`). Сборщики Rutube, YouTube и VK пока
+возвращают собственные структуры — их перевод на `MetricRecord` вынесен в issue #12.
+
+## 🧪 Тесты и CI
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Тесты не ходят в сеть: ответы площадок лежат в `tests/fixtures/`. GitHub Actions прогоняет
+`pytest` на каждый push и pull request (`.github/workflows/tests.yml`).
