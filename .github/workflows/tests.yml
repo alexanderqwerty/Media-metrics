@@ -22,9 +22,9 @@ jobs:
       - name: Тесты (без сети, на фикстурах)
         run: python -m pytest -q
 
-      - name: Проверка импортов всех модулей
+      - name: Проверка импортов всех сборщиков
         run: |
-          python -c "import main; import collectors.cli"
-          python -c "import parsers.rutube, parsers.rutube_main"
-          python -c "import src.youtube.get_videos, src.youtube.main"
-          python -c "import src.vk.vk_parser"
+          python -c "import main, collectors.cli"
+          python -c "import collectors.tiktok, collectors.telegram, collectors.instagram"
+          python -c "import collectors.youtube, collectors.vk, collectors.rutube"
+          python main.py --help > /dev/null

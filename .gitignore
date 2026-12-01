@@ -16,9 +16,6 @@ __pycache__/
 *.log
 Media-metrics-main/
 
-# результаты сбора и профили браузера
-rutube_metrics.json
-vk_video_stats.json
+# профиль браузера VK (сессия авторизации) и локальные выгрузки
 vk_browser_data/
-src/vk/vk_video_stats.json
-src/vk/vk_browser_data/
+metrics.json

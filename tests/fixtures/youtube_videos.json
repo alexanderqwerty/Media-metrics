@@ -1,0 +1,27 @@
+{
+  "kind": "youtube#videoListResponse",
+  "items": [
+    {
+      "id": "vid00000001",
+      "snippet": {
+        "title": "День открытых дверей МИЭТ",
+        "channelTitle": "НИУ МИЭТ",
+        "channelId": "UCheXK8TJadYHM_fOzFM_a7Q",
+        "publishedAt": "2026-11-20T10:00:00Z",
+        "liveBroadcastContent": "none"
+      },
+      "statistics": {"viewCount": "12345", "likeCount": "678", "commentCount": "9"}
+    },
+    {
+      "id": "vid00000002",
+      "snippet": {
+        "title": "Лекция по микроэлектронике",
+        "channelTitle": "НИУ МИЭТ",
+        "channelId": "UCheXK8TJadYHM_fOzFM_a7Q",
+        "publishedAt": "2026-11-19T10:00:00Z",
+        "liveBroadcastContent": "none"
+      },
+      "statistics": {"viewCount": "777"}
+    }
+  ]
+}
