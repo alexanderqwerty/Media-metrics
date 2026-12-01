@@ -1,30 +1,13 @@
-import json
+#!/usr/bin/env python3
+"""Точка входа парсеров TikTok, Telegram, Instagram (issue #6).
 
-from parsers.rutube import RutubeCollector
+Запуск:
+    python main.py https://t.me/<channel>/<post> \
+        https://www.tiktok.com/@user/video/<id> \
+        https://www.instagram.com/reel/<code>/
+"""
 
-RUTUBE_CHANNEL_ID = 23788890
-LIMIT = 10
-OUTPUT_FILE = "rutube_metrics.json"
-
-
-def main():
-    collector = RutubeCollector()
-
-    try:
-        metrics = collector.collect_channel(RUTUBE_CHANNEL_ID, LIMIT)
-    except Exception as e:
-        print(f"[Rutube] Критическая ошибка: {e}")
-        return
-
-    results = [m.to_dict() for m in metrics]
-
-    print("\n=== РЕЗУЛЬТАТЫ СБОРА (RUTUBE) ===")
-    print(json.dumps(results, ensure_ascii=False, indent=2))
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(results, f, ensure_ascii=False, indent=2)
-    print(f"\nСохранено {len(results)} записей в файл {OUTPUT_FILE}")
-
+from collectors.cli import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

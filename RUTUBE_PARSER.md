@@ -10,7 +10,7 @@
 pip install -r requirements.txt
 ```
 
-В `main.py` подставить ID канала (число из ссылки вида `rutube.ru/channel/XXXXXXX`):
+В `parsers/rutube_main.py` подставить ID канала (число из ссылки вида `rutube.ru/channel/XXXXXXX`):
 
 ```python
 RUTUBE_CHANNEL_ID = 1234567
@@ -19,7 +19,7 @@ RUTUBE_CHANNEL_ID = 1234567
 Запуск:
 
 ```bash
-python main.py
+python -m parsers.rutube_main
 ```
 
 ## Как это работает внутри
@@ -42,11 +42,13 @@ parsers/
 ├── base.py     # RawMetrics — единый формат результата (dataclass с методом to_dict)
 │               # BaseCollector — абстрактный класс: collect() и collect_channel()
 ├── rutube.py   # RutubeCollector — вся логика работы с Rutube
-main.py         # точка входа: собирает канал, печатает JSON, пишет rutube_metrics.json
+rutube_main.py  # точка входа: собирает канал, печатает JSON, пишет rutube_metrics.json
 ```
 
-`BaseCollector` и `RawMetrics` общие для всего проекта: парсеры других площадок (YouTube, VK)
-реализуют тот же интерфейс, поэтому результаты легко склеить в один массив.
+`BaseCollector` и `RawMetrics` — локальная абстракция этого модуля. Общий контракт проекта живёт
+в `collectors/base.py` (`MetricRecord`, `None` вместо нулей при отсутствии данных): его реализуют
+сборщики TikTok, Telegram и Instagram. Модуль Rutube стоит перевести на `MetricRecord` отдельной
+задачей, чтобы формат был единым для всех площадок.
 
 ## Формат результата
 
