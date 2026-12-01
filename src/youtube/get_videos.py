@@ -41,6 +41,18 @@ def get_video_ids():
     return videos
 
 
+def _to_int(value):
+    """Число из ответа API или None, если показатель скрыт/отсутствует.
+
+    None вместо строки "Нет данных" — единый контракт с collectors/base.py,
+    где отсутствие метрики означает null, а не текст.
+    """
+    try:
+        return int(value) if value is not None and value != "" else None
+    except (TypeError, ValueError):
+        return None
+
+
 def get_video_statistics(videos):
     """Получаем статистику видео."""
 
@@ -70,9 +82,9 @@ def get_video_statistics(videos):
             "title": snippet["title"],
             "published_at": snippet["publishedAt"],
             "url": f"https://www.youtube.com/watch?v={item['id']}",
-            "views": stats.get("viewCount", "Нет данных"),
-            "likes": stats.get("likeCount", "Нет данных"),
-            "comments": stats.get("commentCount", "Нет данных")
+            "views": _to_int(stats.get("viewCount")),
+            "likes": _to_int(stats.get("likeCount")),
+            "comments": _to_int(stats.get("commentCount"))
         })
 
     return statistics

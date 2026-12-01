@@ -1,6 +1,16 @@
+"""Точка входа сборщика YouTube.
+
+Запуск из корня репозитория:
+
+    python -m src.youtube.main
+
+Требуется переменная окружения YOUTUBE_API_KEY.
+"""
+
 import logging
 import os
-from get_videos import get_video_ids, get_video_statistics
+
+from src.youtube.get_videos import get_video_ids, get_video_statistics
 
 # Настройка логирования (п. 4.2 и раздел 5 ТЗ)
 logging.basicConfig(
